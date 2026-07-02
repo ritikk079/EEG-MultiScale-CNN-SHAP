@@ -11,7 +11,7 @@ This project classifies EEG signals using a **Multi-Scale Convolutional Neural N
 
 - Problem: Movement intention/EEG pattern classification with clinically useful explanations  
 - Approach: Clean & segment EEG → extract multi-domain features → train MSCNN → interpret with SHAP  
-- Result: **77.92% accuracy** on ~9,258 augmented epochs
+- Result: **79.21% accuracy** on ~9,258 augmented epochs
 
 ## 🧠 Dataset
 - Source: **PhysioNet EEG** (109 subjects; Sharbrough/64-channel montage)  
@@ -32,7 +32,7 @@ This project classifies EEG signals using a **Multi-Scale Convolutional Neural N
    - **SHAP** to understand feature contributions per prediction (global + local)
 
 ## 📈 Results
-- MSCNN test accuracy: **77.92%**  
+- MSCNN test accuracy: **79.21%**  
 - Visuals (see `/results`): confusion matrix, training curve, SHAP summary
 
 ## 🛠 Tech Stack
