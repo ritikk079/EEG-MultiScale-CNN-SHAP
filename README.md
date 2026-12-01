@@ -1,4 +1,6 @@
-# EEG Classification with Multi-Scale CNN & SHAP
+# EEG Classification with CNN & SHAP
+
+> **Known limitations:** the reported accuracies are not valid measures of EEG classification performance. See [Known Limitations](#known-limitations).
 
 ## Data & Quick Test (works locally or in Colab)
 
@@ -7,33 +9,40 @@ We do **not** redistribute PhysioNet data.
 ⚠️ Due to the dataset size and CNN training requirements, meaningful results require the full PhysioNet dataset. Running on a very small subset will only verify code execution, not produce valid accuracy numbers.
 
 ## 📌 Overview
-This project classifies EEG signals using a **Multi-Scale Convolutional Neural Network (MSCNN)** and explains predictions with **SHAP** for transparency in healthcare use cases.
+An academic exercise in EEG preprocessing, feature extraction, a 1D residual CNN, and SHAP plots.
 
-- Problem: Movement intention/EEG pattern classification with clinically useful explanations  
-- Approach: Clean & segment EEG → extract multi-domain features → train MSCNN → interpret with SHAP  
-- Result: **79.21% accuracy** on ~9,258 augmented epochs
+- Pipeline: filter and epoch EEG → extract features → train CNN → plot SHAP values
+- Target: low/medium/high alpha power, derived from the features rather than from the movement event labels
+- Not suitable for clinical use
 
 ## 🧠 Dataset
 - Source: **PhysioNet EEG** (109 subjects; Sharbrough/64-channel montage)  
-- After preprocessing & augmentation: **~9,258 epochs**  
+- 109 recorded subjects; the 109 additional "subjects" are synthetic augmentations
 - NOTE: Access dataset directly from PhysioNet (follow their license/terms)
 
 ## ⚙️ Pipeline
 1. **Preprocessing:**  
    Bandpass (0.5–40 Hz), 50 Hz notch, **ICA** for artifacts, re-referencing, epoching  
 2. **Feature extraction (multi-domain):**  
-   - **Time:** mean, variance, skewness, kurtosis, Hjorth  
-   - **Frequency:** PSD/FFT features, band powers (delta→gamma)  
-   - **Wavelet:** DWT energies/statistics  
+   - **Time:** mean, variance, skewness, kurtosis  
+   - **Frequency:** mean PSD, band powers (delta→gamma)  
+   - **Wavelet:** DWT energy and entropy  
 3. **Models:**  
    - Baselines: **SVM**, **Random Forest**  
-   - Main: **Multi-Scale CNN** (parallel conv blocks with different kernel sizes; GAP + dense head)  
+   - Main: **1D residual CNN** (sequential blocks, kernel size 3; GAP + dense head)  
 4. **Explainability:**  
    - **SHAP** to understand feature contributions per prediction (global + local)
 
-## 📈 Results
-- MSCNN test accuracy: **79.21%**  
-- Visuals (see `/results`): confusion matrix, training curve, SHAP summary
+## Known Limitations
+- **Target leakage:** CNN labels are tertiles of `Alpha_Power`, which is also a model input.
+- **Different tasks:** the RF/SVM baselines predict `Alpha_Power > Theta_Power` (2 classes), so they are not comparable with the 3-class CNN.
+- **No subject-level split:** rows are split randomly, after augmentation.
+- **Test set reuse:** the scaler is fitted before the split, and the test set is used for early stopping.
+- **Synthetic events:** missing event types are filled with generated events.
+- **Augmentation noise:** noise with a standard deviation of 0.01 is added to data that MNE stores in volts, which is far above typical EEG amplitudes.
+- **No cross-validation**, and NumPy/TensorFlow seeds are not set.
+
+The plots in `/results` come from this pipeline and should be read with these limitations in mind. The saved confusion matrix corresponds to 77.8% accuracy.
 
 ## 🛠 Tech Stack
 **Python**, **MNE**, **NumPy/Pandas**, **Scikit-learn**, **TensorFlow/Keras**, **SHAP**, **Matplotlib**
@@ -61,10 +70,12 @@ EEG-MultiScale-CNN-SHAP/
 ## ▶️ Quick Start
 
 
-```bash
 1) Create a virtual env and install deps:
+
+```bash
 python -m venv .venv && source .venv/bin/activate  # Windows: .venv\Scripts\activate
-pip install -r requirements.txt 
+pip install -r requirements.txt
+```
 
 2) Open the notebooks in /notebooks .
 
@@ -84,40 +95,11 @@ pip install -r requirements.txt
 • results/shap_class2.png — global feature importance (SHAP)
 
 
-✅ Notes
-• No subject leakage (per-subject splits)
-
-• Reproducible seeds set for training & feature extraction
-
-• Clear separation of Check → Apply → Visualize steps per preprocessing block
-
-📢 Status
-• Core pipeline complete (full dataset run with per-subject splits and reproducible seeds).
-• Cross-validation implemented in code.
-• Per-class metrics (precision, recall, F1) not computed due to compute constraints — can be added in future work.
-
 📜 License
 This repo is for academic/educational use. Follow PhysioNet terms for original data.
 
 ---
 
-
-Create a file named **requirements.txt** with this minimal set:
-numpy
-pandas
-scikit-learn
-mne
-matplotlib
-tensorflow
-shap
-pywavelets
-
-
-Commit & push:
-```bash
-git add requirements.txt README.md
-git commit -m "docs: add full README and requirements"
-git push
 
 ## 🔎 Quick Preview
 
