@@ -6,7 +6,7 @@ authors:
     given-names: "Ritik"
 version: "0.1.0"
 date-released: "2025-08-13"
-repository-code: "https://github.com/Worldditcher/EEG-MultiScale-CNN-SHAP"
+repository-code: "https://github.com/ritikk079/EEG-MultiScale-CNN-SHAP"
 abstract: >
   End-to-end pipeline for EEG classification using a Multi-Scale CNN with
   SHAP-based post-hoc explainability. Includes preprocessing steps, training
@@ -27,4 +27,4 @@ preferred-citation:
     - family-names: "K."
       given-names: "Ritik"
   year: 2025
-  url: "https://github.com/Worldditcher/EEG-MultiScale-CNN-SHAP"
+  url: "https://github.com/ritikk079/EEG-MultiScale-CNN-SHAP"
